@@ -322,6 +322,7 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
   bool _isLoading = false;
 
   Future<void> _logout() async {
+    NotificationService.clearUserProfile(widget.user.uid);
     await FirebaseAuth.instance.signOut();
   }
 
@@ -377,6 +378,11 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
   @override
   Widget build(BuildContext context) {
     final user = widget.user;
+    NotificationService.updateUserProfile(
+      uid: user.uid,
+      name: user.displayName,
+      photoUrl: user.photoURL,
+    );
 
     return Scaffold(
       appBar: AppBar(
