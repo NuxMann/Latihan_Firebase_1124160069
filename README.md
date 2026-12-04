@@ -187,60 +187,108 @@ Jalankan aplikasi:
 flutter run
 ```
 
-### 6. Notification API Configuration
 
-Project ini juga memiliki folder `notification_api` untuk layanan API notifikasi.
+### 6. Notification API (Python)
 
-Konfigurasi server yang digunakan:
+Project ini menyediakan Notification API berbasis **Python** yang digunakan untuk menangani layanan pengiriman notifikasi ke aplikasi Flutter.
 
-| Configuration | Value |
-|---|---|
-| Host | `0.0.0.0` |
-| Port | `5000` |
-| Emulator API URL | `http://10.0.2.2:5000/api` |
+#### Prerequisites
 
-Untuk menjalankan Notification API:
+Pastikan Python dan pip sudah terinstal.
 
-1. Buka terminal baru.
-2. Masuk ke folder API:
+- [Python 3](https://www.python.org/downloads/)
+- pip (Python Package Manager)
+
+Periksa instalasi:
+
+```bash
+python --version
+pip --version
+```
+
+#### Navigate to API Directory
+
+Masuk ke direktori Notification API:
 
 ```bash
 cd notification_api
 ```
 
-3. Periksa file dokumentasi dan dependency API.
-4. Instal dependency sesuai konfigurasi project.
-5. Jalankan server menggunakan perintah yang disediakan oleh project API.
+#### Create Virtual Environment
 
-> Catatan: `10.0.2.2` digunakan sebagai alamat host komputer dari Android Emulator. Jika menggunakan perangkat Android fisik, sesuaikan alamat API dengan IP lokal komputer yang menjalankan server.
-
-### 7. Troubleshooting
-
-Jika mengalami kendala ketika menjalankan aplikasi, coba beberapa perintah berikut:
-
-**Membersihkan cache build Flutter:**
+Buat virtual environment untuk mengisolasi dependency Python:
 
 ```bash
-flutter clean
-flutter pub get
+python -m venv .venv
 ```
 
-**Memeriksa konfigurasi Flutter:**
+Aktifkan virtual environment.
 
-```bash
-flutter doctor -v
+**Windows PowerShell:**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
 ```
 
-**Memeriksa perangkat Android:**
+**Windows CMD:**
 
-```bash
-flutter devices
+```cmd
+.venv\Scripts\activate.bat
 ```
 
-**Menjalankan ulang aplikasi:**
+**Linux / macOS:**
 
 ```bash
-flutter run
+source .venv/bin/activate
+```
+
+#### Install Dependencies
+
+Jika project menyediakan `requirements.txt`, instal seluruh dependency:
+
+```bash
+pip install -r requirements.txt
+```
+
+#### Run Notification API
+
+Jalankan file utama Python sesuai entry point yang tersedia pada project.
+
+Contoh jika file utamanya `app.py`:
+
+```bash
+python app.py
+```
+
+#### API Configuration
+
+| Configuration | Value |
+|---|---|
+| Backend Language | Python |
+| Host | `0.0.0.0` |
+| Port | `5000` |
+| Emulator API URL | `http://10.0.2.2:5000/api` |
+
+#### API Access
+
+- **Android Emulator:** `http://10.0.2.2:5000/api`
+- **Local Computer:** `http://127.0.0.1:5000/api`
+- **Physical Android Device:** `http://IP-KOMPUTER:5000/api`
+
+> **Important:** Pastikan server Python berjalan sebelum aplikasi Flutter menggunakan Notification API. Untuk perangkat Android fisik, komputer dan HP harus berada pada jaringan lokal yang sama.
+
+#### Stop API Server
+
+Untuk menghentikan server, tekan:
+
+```bash
+CTRL + C
+```
+
+Untuk keluar dari virtual environment:
+
+```bash
+deactivate
 ```
 
 ---
