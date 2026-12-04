@@ -99,4 +99,169 @@
   </tr>
 </table>
 
+
+## Getting Started
+
+Ikuti langkah-langkah berikut untuk mengunduh, menginstal, dan menjalankan project Flutter Firebase ini di komputer lokal.
+
+### 1. Prerequisites
+
+Pastikan perangkat sudah memiliki beberapa tools berikut:
+
+| Tools | Keterangan |
+|---|---|
+| [Git](https://git-scm.com/downloads) | Untuk clone repository |
+| [Flutter SDK](https://docs.flutter.dev/get-started/install) | Framework aplikasi |
+| [Dart SDK](https://dart.dev/get-dart) | Bahasa pemrograman Flutter |
+| [Android Studio](https://developer.android.com/studio) | IDE dan Android Emulator |
+| [Visual Studio Code](https://code.visualstudio.com/) | Code Editor |
+| [Firebase Console](https://console.firebase.google.com/) | Konfigurasi Firebase |
+
+### 2. Clone Repository
+
+Buka terminal atau PowerShell, kemudian jalankan perintah berikut:
+
+```bash
+git clone --branch Tugas-Pertemuan-10 --single-branch https://github.com/NuxMann/Latihan_Firebase_1124160069.git
+```
+
+Masuk ke direktori repository:
+
+```bash
+cd Latihan_Firebase_1124160069
+```
+
+### 3. Install Flutter Dependencies
+
+Masuk ke direktori aplikasi Flutter yang memiliki file `pubspec.yaml`.
+
+```bash
+cd Aplikasi
+```
+
+Unduh seluruh dependency Flutter:
+
+```bash
+flutter pub get
+```
+
+Periksa konfigurasi Flutter:
+
+```bash
+flutter doctor
+```
+
+### 4. Firebase Configuration
+
+Project ini menggunakan Firebase sebagai layanan backend.
+
+Untuk menjalankan aplikasi dengan Firebase:
+
+1. Buka [Firebase Console](https://console.firebase.google.com/).
+2. Pilih atau buat Firebase Project.
+3. Tambahkan aplikasi Android ke Firebase Project.
+4. Sesuaikan konfigurasi Firebase dengan package name aplikasi.
+5. Tempatkan file `google-services.json` pada:
+
+```text
+android/app/google-services.json
+```
+
+6. Pastikan Firebase Authentication dan Firebase Cloud Messaging sudah dikonfigurasi sesuai fitur yang digunakan.
+
+> Catatan: Gunakan konfigurasi Firebase milik sendiri. Jangan mengunggah file kredensial atau secret pribadi ke repository publik.
+
+### 5. Run Flutter Application
+
+Pastikan Android Emulator atau perangkat Android sudah terhubung.
+
+Periksa perangkat:
+
+```bash
+flutter devices
+```
+
+Jalankan aplikasi:
+
+```bash
+flutter run
+```
+
+### 6. Notification API Configuration
+
+Project ini juga memiliki folder `notification_api` untuk layanan API notifikasi.
+
+Konfigurasi server yang digunakan:
+
+| Configuration | Value |
+|---|---|
+| Host | `0.0.0.0` |
+| Port | `5000` |
+| Emulator API URL | `http://10.0.2.2:5000/api` |
+
+Untuk menjalankan Notification API:
+
+1. Buka terminal baru.
+2. Masuk ke folder API:
+
+```bash
+cd notification_api
+```
+
+3. Periksa file dokumentasi dan dependency API.
+4. Instal dependency sesuai konfigurasi project.
+5. Jalankan server menggunakan perintah yang disediakan oleh project API.
+
+> Catatan: `10.0.2.2` digunakan sebagai alamat host komputer dari Android Emulator. Jika menggunakan perangkat Android fisik, sesuaikan alamat API dengan IP lokal komputer yang menjalankan server.
+
+### 7. Troubleshooting
+
+Jika mengalami kendala ketika menjalankan aplikasi, coba beberapa perintah berikut:
+
+**Membersihkan cache build Flutter:**
+
+```bash
+flutter clean
+flutter pub get
+```
+
+**Memeriksa konfigurasi Flutter:**
+
+```bash
+flutter doctor -v
+```
+
+**Memeriksa perangkat Android:**
+
+```bash
+flutter devices
+```
+
+**Menjalankan ulang aplikasi:**
+
+```bash
+flutter run
+```
+
+---
+
+## Project Structure
+
+```text
+Latihan_Firebase_1124160069/
+│
+├── Aplikasi/
+│   └── Flutter Application
+│
+├── Tugas 2.0 Mencoba API Publik/
+│
+└── notification_api/
+    └── routes/
+        └── API Routes
+```
+
+---
+
+
+
 ---
