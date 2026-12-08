@@ -12,6 +12,12 @@ import 'package:login_firebase/notification_detail_screen.dart';
 /// Kunci global Navigator.
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+@pragma('vm:entry-point')
+void notificationActionBackgroundHandler(NotificationResponse response) {
+  // Android cancels the notification natively via cancelNotification=true.
+  // This callback intentionally performs no navigation or persistence work.
+}
+
 /// HANDLER BACKGROUND / TERMINATED
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -82,6 +88,8 @@ class NotificationService {
     await _localNotif.initialize(
       settings: const InitializationSettings(android: androidInit),
       onDidReceiveNotificationResponse: _handleNotificationResponse,
+      onDidReceiveBackgroundNotificationResponse:
+          notificationActionBackgroundHandler,
     );
 
     await _localNotif
@@ -229,7 +237,7 @@ class NotificationService {
               showsUserInterface: true,
             ),
             AndroidNotificationAction(
-              'dismiss',
+              'delete_notification',
               'Hapus Notifikasi',
               titleColor: Color(0xFFDC2626),
               cancelNotification: true,
@@ -266,7 +274,7 @@ class NotificationService {
   static Future<void> _handleNotificationResponse(
     NotificationResponse response,
   ) async {
-    if (response.actionId == 'dismiss') {
+    if (response.actionId == 'delete_notification') {
       if (response.id != null) await _localNotif.cancel(id: response.id!);
       return;
     }
