@@ -32,7 +32,7 @@ void main() {
         'email': 'baru@gmail.com',
         'role': 'mahasiswa',
       });
- expect(user.isComplete, isFalse);
+expect(user.isComplete, isFalse);
       expect(user.displayName, 'baru@gmail.com');
     });
   });

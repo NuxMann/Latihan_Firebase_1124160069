@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:login_firebase/notification_service.dart';
 import 'package:login_firebase/screens/dashboard_screen.dart';
 
+
 import 'dart:math' as math;
 
 import 'package:login_firebase/notification_service.dart';
@@ -62,13 +63,14 @@ class AuthWrapper extends StatelessWidget {
           );
         }
         // Jika terdapat data user (sudah login), tampilkan halaman info
-         if (snapshot.hasData) {
+        if (snapshot.hasData) {
           // [Materi 9] Dashboard baru yang terhubung ke backend API
           return DashboardScreen(
             key: ValueKey(snapshot.data!.uid), // ganti akun → layar baru
             user: snapshot.data!,
           );
         }
+
 
         // Jika tidak ada data user, tampilkan halaman login
         return const LoginScreen();

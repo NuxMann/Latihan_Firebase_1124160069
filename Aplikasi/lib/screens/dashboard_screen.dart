@@ -57,7 +57,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadUnread();
     return profile;
   }
- Future<void> _loadUnread() async {
+ 
+Future<void> _loadUnread() async {
     try {
       final page = await ApiService.getNotifications(unreadOnly: true);
       if (mounted) setState(() => _unread = page.unreadCount);
@@ -129,7 +130,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-child: Column(
+ child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.cloud_off, size: 64, color: Colors.grey),

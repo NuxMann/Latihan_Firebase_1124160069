@@ -11,7 +11,7 @@ import 'package:login_firebase/models/user_profile.dart';
 /// Error dari API, berisi pesan yang siap ditampilkan ke user.
 class ApiException implements Exception {
   final String message;
-final int? statusCode;
+ final int? statusCode;
  
   /// Error per field dari server (status 422), contoh: {"nim": "NIM sudah terdaftar"}
   final Map<String, String> fieldErrors;
@@ -155,7 +155,7 @@ class ApiService {
   static Future<NotificationPage> getNotifications({bool unreadOnly = false}) async {
     final query = unreadOnly ? '?unread=1' : '';
     final json = await _send('GET', '/me/notifications$query');
- final list = (json['data'] as List)
+final list = (json['data'] as List)
         .map((item) => AppNotification.fromJson(item as Map<String, dynamic>))
         .toList();
     return NotificationPage(items: list, unreadCount: json['unread_count'] as int);

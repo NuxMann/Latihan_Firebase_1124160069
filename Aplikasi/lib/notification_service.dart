@@ -171,7 +171,8 @@ class NotificationService {
       ...message.data,
     };
   }
-/// Buka halaman detail notifikasi.
+ 
+  /// Buka halaman detail notifikasi.
   static void _openDetail(Map<String, dynamic> data) {
     void push() {
       navigatorKey.currentState?.push(

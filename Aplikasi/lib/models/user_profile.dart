@@ -32,7 +32,7 @@ class UserProfile {
   });
  
   /// JSON (Map) → objek Dart
-factory UserProfile.fromJson(Map<String, dynamic> json) {
+ factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
       id: json['id'] as int,
       email: json['email'] as String,
