@@ -7,13 +7,10 @@
 ///   flutter run --dart-define=API_BASE_URL=http://192.168.1.10:5000/api
 class ApiConfig {
   ApiConfig._();
- 
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'https://…../api',
-  );
- 
-  /// Batas waktu menunggu respons server.
-  static const Duration timeout = Duration(seconds: 15);
+
+  static const String baseUrl =
+      'https://ignore-ditto-smirk.ngrok-free.dev/api';
+
+  static const Duration timeout = Duration(seconds: 30);
 }
 
