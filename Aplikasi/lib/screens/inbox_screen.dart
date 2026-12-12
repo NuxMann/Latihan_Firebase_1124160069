@@ -31,6 +31,116 @@ class _InboxScreenState extends State<InboxScreen> {
     await future;
   }
 
+  // ============================================================
+  // DELETE NOTIFICATION
+  // ============================================================
+
+  Future<void> _deleteNotification(AppNotification n) async {
+    try {
+      await ApiService.deleteNotification(n.id);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('"${n.title}" berhasil dihapus'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.green.shade700,
+        ),
+      );
+
+      await _reload();
+    } on ApiException catch (e) {
+      // Jika gagal, muat ulang daftar agar item kembali muncul.
+      if (!mounted) return;
+
+      try {
+        await _reload();
+      } catch (_) {
+        // Error refresh ditangani oleh FutureBuilder.
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal menghapus: ${e.message}'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      // Pulihkan item jika request gagal.
+      try {
+        await _reload();
+      } catch (_) {
+        // Error refresh ditangani oleh FutureBuilder.
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Terjadi kesalahan: $e'),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  // ============================================================
+  // CONFIRM DELETE (BUTTON TRASH)
+  // ============================================================
+
+  Future<void> _confirmDelete(AppNotification n) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: const Icon(
+            Icons.delete_outline_rounded,
+            color: Colors.red,
+            size: 36,
+          ),
+          title: const Text('Hapus Notifikasi?'),
+          content: Text(
+            'Apakah kamu yakin ingin menghapus notifikasi '
+            '"${n.title}" dari kotak masuk?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Batal'),
+            ),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              icon: const Icon(Icons.delete_outline_rounded),
+              label: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && mounted) {
+      await _deleteNotification(n);
+    }
+  }
+
+  // ============================================================
+  // MARK ALL READ
+  // ============================================================
+
   Future<void> _markAllRead() async {
     try {
       await ApiService.markAllAsRead();
@@ -53,6 +163,10 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  // ============================================================
+  // OPEN DETAIL
+  // ============================================================
+
   Future<void> _open(AppNotification n) async {
     await Navigator.push(
       context,
@@ -68,6 +182,10 @@ class _InboxScreenState extends State<InboxScreen> {
     }
   }
 
+  // ============================================================
+  // FORMAT TIME
+  // ============================================================
+
   String _formatTime(DateTime t) {
     final diff = DateTime.now().difference(t);
 
@@ -78,6 +196,10 @@ class _InboxScreenState extends State<InboxScreen> {
 
     return '${t.day}/${t.month}/${t.year}';
   }
+
+  // ============================================================
+  // BUILD
+  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -124,9 +246,7 @@ class _InboxScreenState extends State<InboxScreen> {
                     }
                   },
                 ),
-
                 const SizedBox(width: 10),
-
                 _filterChip(
                   label: 'Belum dibaca',
                   selected: _unreadOnly,
@@ -145,7 +265,6 @@ class _InboxScreenState extends State<InboxScreen> {
           Expanded(
             child: FutureBuilder<NotificationPage>(
               future: _future,
-
               builder: (context, snapshot) {
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
@@ -165,7 +284,6 @@ class _InboxScreenState extends State<InboxScreen> {
 
                 return RefreshIndicator(
                   onRefresh: _reload,
-
                   child: items.isEmpty
                       ? _buildEmpty()
                       : ListView.separated(
@@ -175,18 +293,70 @@ class _InboxScreenState extends State<InboxScreen> {
                             20, 4, 20, 28,
                           ),
                           itemCount: items.length,
-
                           separatorBuilder: (_, _) =>
                               const SizedBox(height: 12),
-
                           itemBuilder: (context, i) {
                             final n = items[i];
 
-                            return _notificationCard(n);
+                            // DISMISSIBLE: GESER UNTUK HAPUS
+                            return Dismissible(
+                              key: ValueKey(n.id),
+                              direction: DismissDirection.horizontal,
+
+                              background: _dismissBackground(
+                                alignment: Alignment.centerLeft,
+                              ),
+
+                              secondaryBackground: _dismissBackground(
+                                alignment: Alignment.centerRight,
+                              ),
+
+                              onDismissed: (_) {
+                                _deleteNotification(n);
+                              },
+
+                              child: _notificationCard(n),
+                            );
                           },
                         ),
                 );
               },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // DISMISS BACKGROUND
+  // ============================================================
+
+  Widget _dismissBackground({
+    required Alignment alignment,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.red.shade600,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      alignment: alignment,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.delete_rounded,
+            color: Colors.white,
+            size: 30,
+          ),
+          SizedBox(height: 4),
+          Text(
+            'Hapus',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
             ),
           ),
         ],
@@ -208,11 +378,9 @@ class _InboxScreenState extends State<InboxScreen> {
           ? const Color(0xFF283593)
           : Theme.of(context).colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(30),
-
       child: InkWell(
         onTap: onSelected,
         borderRadius: BorderRadius.circular(30),
-
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 18,
@@ -244,22 +412,17 @@ class _InboxScreenState extends State<InboxScreen> {
       elevation: 0,
       margin: EdgeInsets.zero,
       color: colors.surface,
-
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
           color: colors.outlineVariant.withValues(alpha: .6),
         ),
       ),
-
       clipBehavior: Clip.antiAlias,
-
       child: InkWell(
         onTap: () => _open(n),
-
         child: Padding(
           padding: const EdgeInsets.all(14),
-
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -288,7 +451,6 @@ class _InboxScreenState extends State<InboxScreen> {
                             ),
                           ),
                         ),
-
                         if (!n.isRead) ...[
                           const SizedBox(width: 6),
                           Container(
@@ -331,10 +493,16 @@ class _InboxScreenState extends State<InboxScreen> {
 
               const SizedBox(width: 4),
 
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colors.onSurfaceVariant,
-                size: 22,
+              // TOMBOL HAPUS
+              IconButton(
+                tooltip: 'Hapus notifikasi',
+                onPressed: () => _confirmDelete(n),
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.red,
+                  size: 22,
+                ),
               ),
             ],
           ),
@@ -353,19 +521,15 @@ class _InboxScreenState extends State<InboxScreen> {
     if (imageUrl != null && imageUrl.isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(12),
-
         child: Image.network(
           imageUrl,
           width: 58,
           height: 58,
           fit: BoxFit.cover,
-
           loadingBuilder: (context, child, progress) {
             if (progress == null) return child;
-
             return _fallbackIcon(n);
           },
-
           errorBuilder: (context, error, stackTrace) {
             return _fallbackIcon(n);
           },
@@ -386,7 +550,6 @@ class _InboxScreenState extends State<InboxScreen> {
             : const Color(0xFFE8EAF6),
         borderRadius: BorderRadius.circular(12),
       ),
-
       child: Icon(
         n.isRead
             ? Icons.drafts_rounded
@@ -408,15 +571,12 @@ class _InboxScreenState extends State<InboxScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         const SizedBox(height: 100),
-
         Icon(
           Icons.notifications_off_outlined,
           size: 76,
           color: Colors.grey.shade400,
         ),
-
         const SizedBox(height: 18),
-
         const Center(
           child: Text(
             'Belum Ada Notifikasi',
@@ -426,9 +586,7 @@ class _InboxScreenState extends State<InboxScreen> {
             ),
           ),
         ),
-
         const SizedBox(height: 8),
-
         Center(
           child: Text(
             _unreadOnly
@@ -464,7 +622,6 @@ class _ErrorView extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -473,9 +630,7 @@ class _ErrorView extends StatelessWidget {
               size: 64,
               color: Colors.grey,
             ),
-
             const SizedBox(height: 16),
-
             const Text(
               'Gagal Memuat Notifikasi',
               style: TextStyle(
@@ -483,16 +638,12 @@ class _ErrorView extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               message,
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 18),
-
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),

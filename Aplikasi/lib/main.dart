@@ -1,15 +1,54 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:login_firebase/firebase_options.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+
+import 'package:login_firebase/firebase_options.dart';
 import 'package:login_firebase/notification_service.dart';
 import 'package:login_firebase/screens/dashboard_screen.dart';
 
+import 'package:flutter/services.dart';
 
-import 'dart:math' as math;
 
-import 'package:login_firebase/notification_service.dart';
+
+Future<void> printFirebaseIdToken() async {
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      debugPrint('[FIREBASE] User belum login');
+      return;
+    }
+
+    final idToken = await user.getIdToken(true);
+
+    if (idToken == null || idToken.isEmpty) {
+      debugPrint('[FIREBASE] ID Token tidak tersedia');
+      return;
+    }
+
+    final parts = idToken.split('.');
+
+    if (parts.length != 3) {
+      debugPrint('[FIREBASE] Format JWT tidak valid');
+      return;
+    }
+
+    await Clipboard.setData(
+      ClipboardData(text: idToken),
+    );
+
+    debugPrint('[FIREBASE] ID Token berhasil disalin ke clipboard');
+    debugPrint('[FIREBASE] Jumlah segmen: ${parts.length}');
+    debugPrint('[FIREBASE] UID: ${user.uid}');
+  } catch (e) {
+    debugPrint('[FIREBASE] Gagal mengambil ID Token: $e');
+  }
+}
+
+
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -95,34 +134,50 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _errorMessage;
 
   Future<void> _login() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+  setState(() {
+    _isLoading = true;
+    _errorMessage = null;
+  });
 
-    try {
-      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-      // Firebase Auth menyimpan status sesi secara persisten secara default.
-      // Jika opsi dihapus, langsung keluarkan sesi setelah autentikasi berhasil.
-      if (!_rememberLogin && credential.user != null) {
-        await FirebaseAuth.instance.signOut();
-      }
-      // Jika berhasil, AuthWrapper otomatis mendeteksi perubahan stream
-    } on FirebaseAuthException catch (e) {
+  try {
+    final credential =
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+    );
+
+    // Firebase Auth menyimpan sesi secara persisten secara default.
+    if (!_rememberLogin && credential.user != null) {
+      await FirebaseAuth.instance.signOut();
+      return;
+    }
+
+    // Ambil Firebase ID Token setelah login berhasil.
+    await printFirebaseIdToken();
+
+    // AuthWrapper otomatis mendeteksi perubahan status login.
+  } on FirebaseAuthException catch (e) {
+    if (mounted) {
       setState(() {
         _errorMessage = e.message ?? 'Terjadi kesalahan saat login.';
       });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    }
+  } catch (e) {
+    debugPrint('[LOGIN] Error: $e');
+
+    if (mounted) {
+      setState(() {
+        _errorMessage = 'Terjadi kesalahan saat login.';
+      });
+    }
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
+}
 
   @override
   void dispose() {
