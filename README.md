@@ -1,4 +1,3 @@
-
 # Flutter Firebase Project
 
 <p align="center">
@@ -8,14 +7,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/INBOX%20HP.jpeg" width="100%" alt="Inbox HP" />
+      <img src="Aplikasi/screenshots/tugas11/INBOX%20HP.jpeg" width="100%" alt="Inbox HP" />
       <br />
       <b>Inbox HP</b>
       <br />
       <sub>Menampilkan daftar pesan atau notifikasi pada perangkat Android.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/NOTIF%20MASUK%20HP.jpeg" width="100%" alt="Notif Masuk HP" />
+      <img src="Aplikasi/screenshots/tugas11/NOTIF%20MASUK%20HP.jpeg" width="100%" alt="Notif Masuk HP" />
       <br />
       <b>Notif Masuk HP</b>
       <br />
@@ -24,14 +23,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DETAIL%20HP.jpeg" width="100%" alt="Detail HP" />
+      <img src="Aplikasi/screenshots/tugas11/DETAIL%20HP.jpeg" width="100%" alt="Detail HP" />
       <br />
       <b>Detail HP</b>
       <br />
       <sub>Menampilkan informasi detail notifikasi pada perangkat Android.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/KIRIM%20NOTIF%20WEB.png" width="100%" alt="Kirim Notif Web" />
+      <img src="Aplikasi/screenshots/tugas11/KIRIM%20NOTIF%20WEB.png" width="100%" alt="Kirim Notif Web" />
       <br />
       <b>Kirim Notif Web</b>
       <br />
@@ -49,14 +48,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/FORM%20GANTI%20PRODI.jpeg" width="100%" alt="Form Ganti Prodi" />
+      <img src="Aplikasi/screenshots/tugas11/FORM%20GANTI%20PRODI.jpeg" width="100%" alt="Form Ganti Prodi" />
       <br />
       <b>Form Ganti Prodi</b>
       <br />
       <sub>Formulir pengajuan atau perubahan program studi pada aplikasi.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/GANTI%20PRODI.jpeg" width="100%" alt="Ganti Prodi" />
+      <img src="Aplikasi/screenshots/tugas11/GANTI%20PRODI.jpeg" width="100%" alt="Ganti Prodi" />
       <br />
       <b>Ganti Prodi</b>
       <br />
@@ -65,7 +64,7 @@
   </tr>
   <tr>
     <td align="center" width="50%" colspan="2">
-      <img src="screenshots/tugas11/PRODI%20GANTI.png" width="50%" alt="Prodi Ganti" />
+      <img src="Aplikasi/screenshots/tugas11/PRODI%20GANTI.png" width="50%" alt="Prodi Ganti" />
       <br />
       <b>Prodi Ganti</b>
       <br />
@@ -83,14 +82,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/RIWAYAT.png" width="100%" alt="Riwayat" />
+      <img src="Aplikasi/screenshots/tugas11/RIWAYAT.png" width="100%" alt="Riwayat" />
       <br />
       <b>Riwayat</b>
       <br />
       <sub>Menampilkan daftar riwayat notifikasi yang tercatat.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/RIWAYAT%20WEB%20NOTIF.png" width="100%" alt="Riwayat Web Notif" />
+      <img src="Aplikasi/screenshots/tugas11/RIWAYAT%20WEB%20NOTIF.png" width="100%" alt="Riwayat Web Notif" />
       <br />
       <b>Riwayat Web Notif</b>
       <br />
@@ -108,14 +107,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DELETE%20NOTIF-1.jpeg" width="100%" alt="Delete Notif 1" />
+      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF-1.jpeg" width="100%" alt="Delete Notif 1" />
       <br />
       <b>Delete Notif 1</b>
       <br />
       <sub>Tahap awal penghapusan notifikasi pada aplikasi.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DELETE%20NOTIF-2.jpeg" width="100%" alt="Delete Notif 2" />
+      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF-2.jpeg" width="100%" alt="Delete Notif 2" />
       <br />
       <b>Delete Notif 2</b>
       <br />
@@ -124,14 +123,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DELETE%20NOTIF%20WEB.png" width="100%" alt="Delete Notif Web" />
+      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF%20WEB.png" width="100%" alt="Delete Notif Web" />
       <br />
       <b>Delete Notif Web</b>
       <br />
       <sub>Proses penghapusan notifikasi melalui tampilan web.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/NOTIF%20TERHAPUS%20HP.jpeg" width="100%" alt="Notif Terhapus HP" />
+      <img src="Aplikasi/screenshots/tugas11/NOTIF%20TERHAPUS%20HP.jpeg" width="100%" alt="Notif Terhapus HP" />
       <br />
       <b>Notif Terhapus HP</b>
       <br />
@@ -140,7 +139,7 @@
   </tr>
   <tr>
     <td align="center" width="50%" colspan="2">
-      <img src="screenshots/tugas11/NOTIFIKASI%20NOTIF%20TERDELETE.jpeg" width="50%" alt="Notifikasi Notif Terdelete" />
+      <img src="Aplikasi/screenshots/tugas11/NOTIFIKASI%20NOTIF%20TERDELETE.jpeg" width="50%" alt="Notifikasi Notif Terdelete" />
       <br />
       <b>Notifikasi Notif Terdelete</b>
       <br />
@@ -158,14 +157,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DB%20NOTIF.png" width="100%" alt="DB Notif" />
+      <img src="Aplikasi/screenshots/tugas11/DB%20NOTIF.png" width="100%" alt="DB Notif" />
       <br />
       <b>DB Notif</b>
       <br />
       <sub>Struktur atau isi tabel notifikasi pada database.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DATABASE%20NOTIF.png" width="100%" alt="Database Notif" />
+      <img src="Aplikasi/screenshots/tugas11/DATABASE%20NOTIF.png" width="100%" alt="Database Notif" />
       <br />
       <b>Database Notif</b>
       <br />
@@ -174,14 +173,14 @@
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DATABASE%20NOTIF%20RECEIPT.png" width="100%" alt="Database Notif Receipt" />
+      <img src="Aplikasi/screenshots/tugas11/DATABASE%20NOTIF%20RECEIPT.png" width="100%" alt="Database Notif Receipt" />
       <br />
       <b>Database Notif Receipt</b>
       <br />
       <sub>Data receipt atau status penerimaan notifikasi di database.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/DATABASE%20NOTIF%20RECEIPT%20DIHAPUS.png" width="100%" alt="Database Notif Receipt Dihapus" />
+      <img src="Aplikasi/screenshots/tugas11/DATABASE%20NOTIF%20RECEIPT%20DIHAPUS.png" width="100%" alt="Database Notif Receipt Dihapus" />
       <br />
       <b>Database Notif Receipt Dihapus</b>
       <br />
@@ -199,14 +198,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/POSTMAN%20PRODI%20LIST.png" width="100%" alt="Postman Prodi List" />
+      <img src="Aplikasi/screenshots/tugas11/POSTMAN%20PRODI%20LIST.png" width="100%" alt="Postman Prodi List" />
       <br />
       <b>Postman Prodi List</b>
       <br />
       <sub>Pengujian endpoint daftar program studi menggunakan Postman.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="screenshots/tugas11/POSTMAN%20HAPUS%20NOTIF.png" width="100%" alt="Postman Hapus Notif" />
+      <img src="Aplikasi/screenshots/tugas11/POSTMAN%20HAPUS%20NOTIF.png" width="100%" alt="Postman Hapus Notif" />
       <br />
       <b>Postman Hapus Notif</b>
       <br />
