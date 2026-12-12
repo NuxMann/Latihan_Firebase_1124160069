@@ -10,6 +10,7 @@ import 'package:login_firebase/firebase_options.dart';
 import 'package:login_firebase/notification_service.dart';
 import 'package:login_firebase/screens/dashboard_screen.dart';
 
+import 'package:login_firebase/api/api_service.dart';
 import 'package:flutter/services.dart';
 
 
@@ -178,7 +179,28 @@ class _LoginScreenState extends State<LoginScreen> {
       });
     }
   }
-}
+  }
+
+  Future<void> _signInWithGoogle() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await ApiService.signInWithGoogle();
+    } on ApiException catch (e) {
+      if (!mounted || e.message == 'Login Google dibatalkan') return;
+
+      setState(() => _errorMessage = e.message);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => _errorMessage = 'Terjadi kesalahan: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   void dispose() {
@@ -288,6 +310,50 @@ class _LoginScreenState extends State<LoginScreen> {
                                   : const Text('Masuk', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                             ),
                           ),
+
+                          const SizedBox(height: 16),
+
+                          OutlinedButton(
+                            onPressed: _isLoading ? null : _signInWithGoogle,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(double.infinity, 54),
+                              foregroundColor: const Color(0xFF17233C),
+                              side: const BorderSide(color: Color(0xFFD8DFEA)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.network(
+                                        'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg',
+                                        width: 22,
+                                        height: 22,
+                                        errorBuilder: (context, error, stackTrace) {
+                                          return const Icon(Icons.g_mobiledata, size: 28);
+                                        },
+                                      ),
+                                      const SizedBox(width: 10),
+                                      const Text(
+                                        'Masuk dengan Google',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+
+                          const SizedBox(height: 8),
+
                         ],
                       ),
                     ),

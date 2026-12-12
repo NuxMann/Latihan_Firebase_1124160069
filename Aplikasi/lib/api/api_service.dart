@@ -1,8 +1,8 @@
-
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:login_firebase/api/api_config.dart';
@@ -17,11 +17,7 @@ class ApiException implements Exception {
   /// Error per field dari server.
   final Map<String, String> fieldErrors;
 
-  ApiException(
-    this.message, {
-    this.statusCode,
-    this.fieldErrors = const {},
-  });
+  ApiException(this.message, {this.statusCode, this.fieldErrors = const {}});
 
   @override
   String toString() => message;
@@ -41,10 +37,7 @@ class ApiService {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      throw ApiException(
-        'Anda belum login',
-        statusCode: 401,
-      );
+      throw ApiException('Anda belum login', statusCode: 401);
     }
 
     final idToken = await user.getIdToken();
@@ -57,26 +50,17 @@ class ApiService {
   }
 
   /// Mengirim request publik tanpa Firebase ID Token.
-  static Future<Map<String, dynamic>> _sendPublic(
-    String path,
-  ) async {
+  static Future<Map<String, dynamic>> _sendPublic(String path) async {
     final url = Uri.parse('${ApiConfig.baseUrl}$path');
 
     http.Response response;
 
     try {
       response = await http
-          .get(
-            url,
-            headers: {
-              'Accept': 'application/json',
-            },
-          )
+          .get(url, headers: {'Accept': 'application/json'})
           .timeout(ApiConfig.timeout);
     } on TimeoutException {
-      throw ApiException(
-        'Server tidak merespons. Coba lagi nanti.',
-      );
+      throw ApiException('Server tidak merespons. Coba lagi nanti.');
     } on http.ClientException catch (e) {
       throw ApiException(
         'Tidak bisa terhubung ke server '
@@ -108,8 +92,7 @@ class ApiService {
         response.statusCode >= 300 ||
         json['success'] != true) {
       throw ApiException(
-        json['message']?.toString() ??
-            'Gagal mengambil data dari server',
+        json['message']?.toString() ?? 'Gagal mengambil data dari server',
         statusCode: response.statusCode,
       );
     }
@@ -141,9 +124,7 @@ class ApiService {
 
       response = await request.timeout(ApiConfig.timeout);
     } on TimeoutException {
-      throw ApiException(
-        'Server tidak merespons. Coba lagi nanti.',
-      );
+      throw ApiException('Server tidak merespons. Coba lagi nanti.');
     } on http.ClientException catch (e) {
       throw ApiException(
         'Tidak bisa terhubung ke server '
@@ -172,11 +153,9 @@ class ApiService {
     }
 
     if (json['success'] != true) {
-      final errors = (json['errors'] as Map?)?.map(
-            (key, value) => MapEntry(
-              key.toString(),
-              value.toString(),
-            ),
+      final errors =
+          (json['errors'] as Map?)?.map(
+            (key, value) => MapEntry(key.toString(), value.toString()),
           ) ??
           {};
 
@@ -190,6 +169,49 @@ class ApiService {
     return json;
   }
 
+  static Future<void>? _googleSignInInitialization;
+
+  /// Login menggunakan akun Google dan sinkronisasi ke MySQL.
+  static Future<UserProfile> signInWithGoogle() async {
+    try {
+      // Inisialisasi Google Sign-In satu kali.
+      _googleSignInInitialization ??= GoogleSignIn.instance.initialize();
+
+      await _googleSignInInitialization!;
+
+      // Tampilkan pemilihan akun Google.
+      final googleUser = await GoogleSignIn.instance.authenticate();
+
+      // Ambil ID Token Google.
+      final googleAuth = googleUser.authentication;
+
+      if (googleAuth.idToken == null) {
+        throw ApiException('Token autentikasi Google tidak tersedia.');
+      }
+
+      // Buat Firebase credential.
+      final credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      // Login ke Firebase Authentication.
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
+      // Sinkronisasi pengguna ke database MySQL melalui Flask.
+      return await login();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw ApiException('Login Google dibatalkan');
+      }
+
+      throw ApiException('Login Google gagal: ${e.description ?? e.code.name}');
+    } on FirebaseAuthException catch (e) {
+      throw ApiException(
+        e.message ?? 'Autentikasi Firebase dengan Google gagal',
+      );
+    }
+  }
+
   // ================================================================
   // BAGIAN 2 — AUTHENTICATION & PROFILE
   // ================================================================
@@ -198,18 +220,14 @@ class ApiService {
   static Future<UserProfile> login() async {
     final json = await _send('POST', '/me/login');
 
-    return UserProfile.fromJson(
-      json['data'] as Map<String, dynamic>,
-    );
+    return UserProfile.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   /// GET /api/me
   static Future<UserProfile> getProfile() async {
     final json = await _send('GET', '/me');
 
-    return UserProfile.fromJson(
-      json['data'] as Map<String, dynamic>,
-    );
+    return UserProfile.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   /// PUT /api/me
@@ -232,9 +250,7 @@ class ApiService {
       },
     );
 
-    return UserProfile.fromJson(
-      json['data'] as Map<String, dynamic>,
-    );
+    return UserProfile.fromJson(json['data'] as Map<String, dynamic>);
   }
 
   /// GET /api/prodi-list
@@ -245,14 +261,10 @@ class ApiService {
     final data = json['data'];
 
     if (data is! List) {
-      throw ApiException(
-        'Format daftar program studi tidak valid',
-      );
+      throw ApiException('Format daftar program studi tidak valid');
     }
 
-    return data
-        .whereType<String>()
-        .toList();
+    return data.whereType<String>().toList();
   }
 
   // ================================================================
@@ -264,19 +276,13 @@ class ApiService {
     await _send(
       'POST',
       '/me/devices',
-      body: {
-        'fcm_token': fcmToken,
-        'platform': defaultTargetPlatform.name,
-      },
+      body: {'fcm_token': fcmToken, 'platform': defaultTargetPlatform.name},
     );
   }
 
   /// DELETE /api/me/devices/{token}
   static Future<void> unregisterDevice(String fcmToken) async {
-    await _send(
-      'DELETE',
-      '/me/devices/${Uri.encodeComponent(fcmToken)}',
-    );
+    await _send('DELETE', '/me/devices/${Uri.encodeComponent(fcmToken)}');
   }
 
   // ================================================================
@@ -289,17 +295,10 @@ class ApiService {
   }) async {
     final query = unreadOnly ? '?unread=1' : '';
 
-    final json = await _send(
-      'GET',
-      '/me/notifications$query',
-    );
+    final json = await _send('GET', '/me/notifications$query');
 
     final list = (json['data'] as List)
-        .map(
-          (item) => AppNotification.fromJson(
-            item as Map<String, dynamic>,
-          ),
-        )
+        .map((item) => AppNotification.fromJson(item as Map<String, dynamic>))
         .toList();
 
     return NotificationPage(
@@ -310,42 +309,32 @@ class ApiService {
 
   /// PATCH /api/me/notifications/{id}/read
   static Future<void> markAsRead(int notificationId) async {
-    await _send(
-      'PATCH',
-      '/me/notifications/$notificationId/read',
-    );
+    await _send('PATCH', '/me/notifications/$notificationId/read');
   }
 
   /// PATCH /api/me/notifications/read-all
   static Future<void> markAllAsRead() async {
-    await _send(
-      'PATCH',
-      '/me/notifications/read-all',
-    );
+    await _send('PATCH', '/me/notifications/read-all');
   }
 
   /// DELETE /api/me/notifications/{id}
   static Future<void> deleteNotification(int notificationId) async {
-    await _send(
-      'DELETE',
-      '/me/notifications/$notificationId',
-    );
+    await _send('DELETE', '/me/notifications/$notificationId');
   }
 
-
-/// Membuat akun Firebase kemudian mendaftarkan user ke MySQL.
-static Future<UserProfile> register({
-  required String email,
-  required String password,
-  required String name,
+  /// Membuat akun Firebase kemudian mendaftarkan user ke MySQL.
+  static Future<UserProfile> register({
+    required String email,
+    required String password,
+    required String name,
   }) async {
     try {
       // 1. Buat akun di Firebase Authentication.
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
+            email: email.trim(),
+            password: password,
+          );
 
       final user = credential.user;
 
@@ -384,5 +373,4 @@ static Future<UserProfile> register({
       throw ApiException(message);
     }
   }
-
 }
