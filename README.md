@@ -1,5 +1,16 @@
 # Flutter Firebase Project
 
+## Install Aplikasi (APK Release)
+
+<p align="center">
+  <a href="https://github.com/NuxMann/Latihan_Firebase_1124160069/releases/download/v1.0.0/profil-mahasiswa.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-profil--mahasiswa.apk%20(52.4%20MB)-00BFFF?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
+  </a>
+  <a href="https://github.com/NuxMann/Latihan_Firebase_1124160069/releases/tag/v1.0.0">
+    <img src="https://img.shields.io/badge/Release-v1.0.0%20Profil%20Mahasiswa-1F2937?style=for-the-badge&logo=github&logoColor=white" alt="Release v1.0.0" />
+  </a>
+</p>
+
 <p align="center">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=20&duration=2500&pause=1000&color=00BFFF&center=true&vCenter=true&width=650&height=45&lines=01.+REGISTER+%26+LOGIN+GOOGLE" alt="Register dan Login Google" />
 </p>
