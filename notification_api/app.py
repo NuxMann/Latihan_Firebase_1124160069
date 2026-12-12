@@ -27,6 +27,7 @@ from config import Config
 from db import close_db
 from responses import error, ok
 from routes import admin_api, mobile_api, web
+from routes.prodi import bp as prodi_bp
 
 
 class JSONProvider(DefaultJSONProvider):
@@ -49,6 +50,7 @@ app.teardown_appcontext(close_db)
 app.register_blueprint(mobile_api.bp)
 app.register_blueprint(admin_api.bp)
 app.register_blueprint(web.bp)
+app.register_blueprint(prodi_bp)
 
 
 @app.get("/api/health")

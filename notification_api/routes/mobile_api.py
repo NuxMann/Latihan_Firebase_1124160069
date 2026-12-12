@@ -22,6 +22,7 @@ from auth import require_firebase_user
 from db import execute, query_all, query_one
 from responses import error, ok
 from routes.helpers import USER_FIELDS, build_update, clean_notification, clean_user, validate_profile
+from prodi import PRODI_LIST
 
 bp = Blueprint("mobile_api", __name__, url_prefix="/api/me")
 
@@ -79,22 +80,47 @@ def get_profile():
 def update_profile():
     if g.user is None:
         return _need_login_first()
+
     body = request.get_json(silent=True)
+
     if not isinstance(body, dict):
         return error("Body harus JSON object", 400)
 
+    # Validasi program studi
+    if "prodi" in body:
+        prodi = body["prodi"]
+
+        if not isinstance(prodi, str) or prodi.strip() not in PRODI_LIST:
+            return error(
+                "Program studi tidak valid",
+                422,
+                {"prodi": "Pilih program studi yang tersedia"}
+            )
+
+        body["prodi"] = prodi.strip()
+
+    # Validasi profil lainnya
     data, errors = validate_profile(body)
+
     if errors:
         return error("Data tidak valid", 422, errors)
+
     if not data:
         return error("Tidak ada field yang diubah", 400)
 
     try:
-        execute(build_update("users", data, "id = %s"), (*data.values(), g.user["id"]))
+        execute(
+            build_update("users", data, "id = %s"),
+            (*data.values(), g.user["id"])
+        )
     except IntegrityError:
-        return error("NIM sudah dipakai user lain", 409, {"nim": "NIM sudah terdaftar"})
-    return ok(_me(), "Profil diperbarui")
+        return error(
+            "NIM sudah dipakai user lain",
+            409,
+            {"nim": "NIM sudah terdaftar"}
+        )
 
+    return ok(_me(), "Profil diperbarui")
 
 # ---------------------------------------------------------------- DEVICE
 @bp.post("/devices")
@@ -194,3 +220,24 @@ def mark_all_read():
         (g.user["id"],),
     )
     return ok({"updated": changed}, f"{changed} notifikasi ditandai dibaca")
+
+
+
+@bp.delete("/notifications/<int:notification_id>")
+@require_firebase_user
+def delete_my_notification(notification_id):
+    if g.user is None:
+        return _need_login_first()
+
+    deleted = execute(
+        """
+        DELETE FROM notification_recipients
+        WHERE notification_id = %s AND user_id = %s
+        """,
+        (notification_id, g.user["id"]),
+    )
+
+    if not deleted:
+        return error("Notifikasi tidak ditemukan", 404)
+
+    return ok(None, "Notifikasi dihapus")

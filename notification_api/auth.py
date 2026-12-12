@@ -49,6 +49,10 @@ def require_firebase_user(view):
         if not header.startswith("Bearer "):
             return error("Header Authorization: Bearer <token> wajib dikirim", 401)
         token = header.removeprefix("Bearer ").strip()
+        print("[AUTH DEBUG] Header Bearer:", header.startswith("Bearer "))
+        print("[AUTH DEBUG] Token length:", len(token))
+        print("[AUTH DEBUG] JWT segments:", len(token.split(".")))
+        print("[AUTH DEBUG] Token whitespace:", any(c.isspace() for c in token))
         try:
             claims = id_token.verify_firebase_token(
                 token, _google_request, audience=fcm.get_project_id(), clock_skew_in_seconds=10
