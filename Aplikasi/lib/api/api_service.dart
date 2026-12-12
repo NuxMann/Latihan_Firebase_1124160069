@@ -15,7 +15,6 @@ class ApiException implements Exception {
   final int? statusCode;
 
   /// Error per field dari server.
-  /// Contoh: {"nim": "NIM sudah terdaftar"}
   final Map<String, String> fieldErrors;
 
   ApiException(
@@ -37,8 +36,7 @@ class ApiService {
   // BAGIAN 1 — REQUEST ENGINE
   // ================================================================
 
-  /// Header untuk setiap request.
-  /// Firebase ID token dikirim sebagai Bearer token.
+  /// Header untuk request yang membutuhkan autentikasi.
   static Future<Map<String, String>> _headers() async {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -58,7 +56,68 @@ class ApiService {
     };
   }
 
-  /// Mengirim request ke backend dan mengembalikan JSON response.
+  /// Mengirim request publik tanpa Firebase ID Token.
+  static Future<Map<String, dynamic>> _sendPublic(
+    String path,
+  ) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}$path');
+
+    http.Response response;
+
+    try {
+      response = await http
+          .get(
+            url,
+            headers: {
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(ApiConfig.timeout);
+    } on TimeoutException {
+      throw ApiException(
+        'Server tidak merespons. Coba lagi nanti.',
+      );
+    } on http.ClientException catch (e) {
+      throw ApiException(
+        'Tidak bisa terhubung ke server '
+        '(${ApiConfig.baseUrl}).\n${e.message}',
+      );
+    }
+
+    debugPrint('[API PUBLIC] GET $path → ${response.statusCode}');
+
+    Map<String, dynamic> json;
+
+    try {
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Format JSON tidak sesuai');
+      }
+
+      json = decoded;
+    } on FormatException {
+      throw ApiException(
+        'Respons server bukan JSON '
+        '(status ${response.statusCode})',
+        statusCode: response.statusCode,
+      );
+    }
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        json['success'] != true) {
+      throw ApiException(
+        json['message']?.toString() ??
+            'Gagal mengambil data dari server',
+        statusCode: response.statusCode,
+      );
+    }
+
+    return json;
+  }
+
+  /// Mengirim request terautentikasi ke backend.
   static Future<Map<String, dynamic>> _send(
     String method,
     String path, {
@@ -136,7 +195,6 @@ class ApiService {
   // ================================================================
 
   /// POST /api/me/login
-  /// Catat login dan ambil profil dari MySQL.
   static Future<UserProfile> login() async {
     final json = await _send('POST', '/me/login');
 
@@ -146,7 +204,6 @@ class ApiService {
   }
 
   /// GET /api/me
-  /// Profil user yang sedang login.
   static Future<UserProfile> getProfile() async {
     final json = await _send('GET', '/me');
 
@@ -156,7 +213,6 @@ class ApiService {
   }
 
   /// PUT /api/me
-  /// Mengubah profil user.
   static Future<UserProfile> updateProfile({
     required String name,
     required String nim,
@@ -181,12 +237,29 @@ class ApiService {
     );
   }
 
+  /// GET /api/prodi-list
+  /// Mengambil daftar program studi tanpa autentikasi.
+  static Future<List<String>> getProdiList() async {
+    final json = await _sendPublic('/prodi-list');
+
+    final data = json['data'];
+
+    if (data is! List) {
+      throw ApiException(
+        'Format daftar program studi tidak valid',
+      );
+    }
+
+    return data
+        .whereType<String>()
+        .toList();
+  }
+
   // ================================================================
   // BAGIAN 3 — FCM DEVICE
   // ================================================================
 
   /// POST /api/me/devices
-  /// Mendaftarkan FCM token perangkat.
   static Future<void> registerDevice(String fcmToken) async {
     await _send(
       'POST',
@@ -199,7 +272,6 @@ class ApiService {
   }
 
   /// DELETE /api/me/devices/{token}
-  /// Menghapus perangkat saat logout.
   static Future<void> unregisterDevice(String fcmToken) async {
     await _send(
       'DELETE',
@@ -212,7 +284,6 @@ class ApiService {
   // ================================================================
 
   /// GET /api/me/notifications
-  /// Mengambil daftar notifikasi.
   static Future<NotificationPage> getNotifications({
     bool unreadOnly = false,
   }) async {
@@ -238,7 +309,6 @@ class ApiService {
   }
 
   /// PATCH /api/me/notifications/{id}/read
-  /// Menandai satu notifikasi sudah dibaca.
   static Future<void> markAsRead(int notificationId) async {
     await _send(
       'PATCH',
@@ -247,7 +317,6 @@ class ApiService {
   }
 
   /// PATCH /api/me/notifications/read-all
-  /// Menandai seluruh notifikasi sudah dibaca.
   static Future<void> markAllAsRead() async {
     await _send(
       'PATCH',
@@ -256,7 +325,6 @@ class ApiService {
   }
 
   /// DELETE /api/me/notifications/{id}
-  /// Menghapus notifikasi dari kotak masuk user.
   static Future<void> deleteNotification(int notificationId) async {
     await _send(
       'DELETE',

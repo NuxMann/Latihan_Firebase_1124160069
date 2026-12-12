@@ -1,78 +1,102 @@
+
 import 'package:flutter/material.dart';
 import 'package:login_firebase/api/api_service.dart';
 import 'package:login_firebase/models/user_profile.dart';
- 
+
 /// Halaman ubah profil → PUT /api/me
 /// Mengembalikan UserProfile terbaru lewat Navigator.pop jika berhasil disimpan.
 class ProfileScreen extends StatefulWidget {
   final UserProfile profile;
- 
+
   const ProfileScreen({super.key, required this.profile});
- 
+
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
- 
+
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+
   late final _name = TextEditingController(text: widget.profile.name);
   late final _nim = TextEditingController(text: widget.profile.nim);
-  late final _prodi = TextEditingController(text: widget.profile.prodi);
   late final _angkatan =
       TextEditingController(text: widget.profile.angkatan?.toString());
   late final _phone = TextEditingController(text: widget.profile.phone);
- 
+
+  String? _selectedProdi;
+  late Future<List<String>> _prodiFuture;
+
   bool _saving = false;
   String? _error;
- 
-  /// Error per field dari server (422 / 409), contoh {"nim": "NIM sudah terdaftar"}
+
+  /// Error per field dari server (422 / 409).
   Map<String, String> _serverErrors = {};
- 
+
+  @override
+  void initState() {
+    super.initState();
+
+    _selectedProdi = widget.profile.prodi;
+    _prodiFuture = ApiService.getProdiList();
+  }
+
+  Future<void> _retryLoadProdi() async {
+    setState(() {
+      _prodiFuture = ApiService.getProdiList();
+    });
+  }
+
   Future<void> _save() async {
-    // 1. Validasi di sisi aplikasi dulu (hemat request)
     if (!_formKey.currentState!.validate()) return;
- 
+
     setState(() {
       _saving = true;
       _error = null;
       _serverErrors = {};
     });
+
     try {
-      // 2. Kirim ke API
       final updated = await ApiService.updateProfile(
         name: _name.text.trim(),
         nim: _nim.text.trim(),
-        prodi: _prodi.text.trim(),
+        prodi: _selectedProdi!,
         angkatan: int.tryParse(_angkatan.text.trim()),
         phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
       );
+
       if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profil tersimpan')),
       );
-Navigator.pop(context, updated);
+
+      Navigator.pop(context, updated);
     } on ApiException catch (e) {
-      // 3. Validasi di sisi server (misalnya NIM sudah dipakai orang lain)
+      if (!mounted) return;
+
       setState(() {
         _error = e.message;
         _serverErrors = e.fieldErrors;
       });
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
- 
+
   @override
   void dispose() {
-    for (final c in [_name, _nim, _prodi, _angkatan, _phone]) {
-      c.dispose();
-    }
+    _name.dispose();
+    _nim.dispose();
+    _angkatan.dispose();
+    _phone.dispose();
     super.dispose();
   }
- 
+
   String? _required(String? value) =>
       (value == null || value.trim().isEmpty) ? 'Wajib diisi' : null;
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,14 +106,21 @@ Navigator.pop(context, updated);
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(widget.profile.email,
-                style: const TextStyle(color: Colors.grey),
-                textAlign: TextAlign.center),
+            Text(
+              widget.profile.email,
+              style: const TextStyle(color: Colors.grey),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
+
             if (_error != null) ...[
-              Text(_error!, style: const TextStyle(color: Colors.red)),
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red),
+              ),
               const SizedBox(height: 12),
             ],
+
             TextFormField(
               controller: _name,
               decoration: InputDecoration(
@@ -100,6 +131,7 @@ Navigator.pop(context, updated);
               validator: _required,
             ),
             const SizedBox(height: 12),
+
             TextFormField(
               controller: _nim,
               decoration: InputDecoration(
@@ -110,19 +142,101 @@ Navigator.pop(context, updated);
               validator: _required,
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _prodi,
-              decoration: InputDecoration(
-                labelText: 'Program Studi',
-                border: const OutlineInputBorder(),
-                errorText: _serverErrors['prodi'],
-              ),
-              validator: _required,
+
+            // Dropdown Program Studi dari API
+            FutureBuilder<List<String>>(
+              future: _prodiFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: 'Program Studi',
+                      border: OutlineInputBorder(),
+                    ),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        SizedBox(width: 12),
+                        Text('Memuat daftar program studi...'),
+                      ],
+                    ),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Program Studi',
+                      border: OutlineInputBorder(),
+                      errorText: 'Gagal memuat daftar program studi',
+                    ),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: _retryLoadProdi,
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Coba lagi'),
+                      ),
+                    ),
+                  );
+                }
+
+                final prodiList = snapshot.data ?? [];
+
+                if (prodiList.isEmpty) {
+                  return const InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: 'Program Studi',
+                      border: OutlineInputBorder(),
+                      errorText: 'Daftar program studi kosong',
+                    ),
+                    child: Text('Tidak ada pilihan program studi'),
+                  );
+                }
+
+                return DropdownButtonFormField<String>(
+                  value: prodiList.contains(_selectedProdi)
+                      ? _selectedProdi
+                      : null,
+                  decoration: InputDecoration(
+                    labelText: 'Program Studi',
+                    border: const OutlineInputBorder(),
+                    errorText: _serverErrors['prodi'],
+                  ),
+                  hint: const Text('Pilih program studi'),
+                  isExpanded: true,
+                  items: prodiList.map((prodi) {
+                    return DropdownMenuItem<String>(
+                      value: prodi,
+                      child: Text(prodi),
+                    );
+                  }).toList(),
+                  onChanged: _saving
+                      ? null
+                      : (value) {
+                          setState(() {
+                            _selectedProdi = value;
+                            _serverErrors.remove('prodi');
+                          });
+                        },
+                  validator: (value) {
+                    if (value == null || !prodiList.contains(value)) {
+                      return 'Pilih program studi';
+                    }
+                    return null;
+                  },
+                );
+              },
             ),
             const SizedBox(height: 12),
+
             TextFormField(
               controller: _angkatan,
-keyboardType: TextInputType.number,
+              keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'Angkatan (contoh: 2024)',
                 border: const OutlineInputBorder(),
@@ -130,6 +244,7 @@ keyboardType: TextInputType.number,
               ),
             ),
             const SizedBox(height: 12),
+
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
@@ -140,6 +255,7 @@ keyboardType: TextInputType.number,
               ),
             ),
             const SizedBox(height: 24),
+
             _saving
                 ? const Center(child: CircularProgressIndicator())
                 : ElevatedButton.icon(
