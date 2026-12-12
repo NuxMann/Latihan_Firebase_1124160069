@@ -1,10 +1,17 @@
+
 /// Model satu notifikasi di kotak masuk (GET /api/me/notifications).
 ///
 /// JSON dari API:
 /// {
-///   "id": 3, "title": "Hai", "body": "Isi pesan", "image_url": null,
-///   "data": {"kategori": "pengumuman"}, "target_type": "user",
-///   "created_at": "2026-11-30T18:41:33", "is_read": false, "read_at": null
+///   "id": 3,
+///   "title": "Hai",
+///   "body": "Isi pesan",
+///   "image_url": null,
+///   "data": {"kategori": "pengumuman"},
+///   "target_type": "user",
+///   "created_at": "2026-11-30T18:41:33",
+///   "is_read": false,
+///   "read_at": null
 /// }
 class AppNotification {
   final int id;
@@ -15,7 +22,7 @@ class AppNotification {
   final String targetType;
   final DateTime createdAt;
   final bool isRead;
- 
+
   const AppNotification({
     required this.id,
     required this.title,
@@ -26,11 +33,11 @@ class AppNotification {
     required this.createdAt,
     required this.isRead,
   });
- 
+
   factory AppNotification.fromJson(Map<String, dynamic> json) {
     return AppNotification(
       id: json['id'] as int,
- title: json['title'] as String,
+      title: json['title'] as String,
       body: json['body'] as String,
       imageUrl: json['image_url'] as String?,
       data: Map<String, dynamic>.from(json['data'] as Map? ?? {}),
@@ -39,20 +46,24 @@ class AppNotification {
       isRead: json['is_read'] as bool,
     );
   }
- 
-  /// Format Map yang dipakai NotificationDetailScreen (sama seperti dari FCM).
+
+  /// Format Map untuk NotificationDetailScreen.
   Map<String, dynamic> toDetailMap() => {
         'title': title,
         'body': body,
+        'image_url': imageUrl,
         ...data,
         'notification_id': id.toString(),
       };
 }
- 
-/// Hasil GET /api/me/notifications: daftar + jumlah belum dibaca.
+
+/// Hasil GET /api/me/notifications.
 class NotificationPage {
   final List<AppNotification> items;
   final int unreadCount;
- 
-  const NotificationPage({required this.items, required this.unreadCount});
+
+  const NotificationPage({
+    required this.items,
+    required this.unreadCount,
+  });
 }
