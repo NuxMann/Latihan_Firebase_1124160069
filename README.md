@@ -107,14 +107,14 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF-1.jpeg" width="100%" alt="Delete Notif 1" />
+      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF%20-1.jpeg" width="100%" alt="Delete Notif 1" />
       <br />
       <b>Delete Notif 1</b>
       <br />
       <sub>Tahap awal penghapusan notifikasi pada aplikasi.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF-2.jpeg" width="100%" alt="Delete Notif 2" />
+      <img src="Aplikasi/screenshots/tugas11/DELETE%20NOTIF%20-2.jpeg" width="100%" alt="Delete Notif 2" />
       <br />
       <b>Delete Notif 2</b>
       <br />
