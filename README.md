@@ -316,26 +316,17 @@
 
 ---
 
-## Getting Started
+## Install Aplikasi (APK Release)
 
-Ikuti langkah-langkah berikut untuk mengunduh, menginstal, dan menjalankan project Flutter Firebase ini di komputer lokal.
+Jika ingin langsung menginstal aplikasi pada perangkat Android tanpa melakukan build source code secara manual:
 
-### 1. Prerequisites
+1. Buka halaman **Releases** pada repository GitHub: [Releases](https://github.com/NuxMann/Latihan_Firebase_1124160069/releases).
+2. Pilih rilis terbaru (misalnya `v1.0.0` — **Profil Mahasiswa**) dan unduh file `profil-mahasiswa.apk` pada bagian **Assets**.
+3. Pindahkan atau buka file `profil-mahasiswa.apk` di perangkat Android.
+4. Jika muncul peringatan keamanan, izinkan instalasi aplikasi dari sumber tidak dikenal / browser atau file manager yang digunakan.
+5. Ketuk **Install** dan tunggu hingga proses pemasangan selesai.
 
-Pastikan perangkat sudah memiliki beberapa tools berikut:
-
-| Tools | Keterangan |
-|---|---|
-| [Git](https://git-scm.com/downloads) | Untuk clone repository |
-| [Flutter SDK](https://docs.flutter.dev/get-started/install) | Framework aplikasi |
-| [Dart SDK](https://dart.dev/get-dart) | Bahasa pemrograman Flutter |
-| [Android Studio](https://developer.android.com/studio) | IDE dan Android Emulator |
-| [Visual Studio Code](https://code.visualstudio.com/) | Code Editor |
-| [Firebase Console](https://console.firebase.google.com/) | Konfigurasi Firebase |
-
-### 2. Clone Repository
-
-Buka terminal atau PowerShell, kemudian jalankan perintah berikut:
+*(Opsional)* Jika ingin menginstal APK melalui **ADB** dari komputer:
 
 ```bash
-git clone --branch Tugas-Pertemuan-11 --single-branch [https://github.com/NuxMann/Latihan_Firebase_1124160069.git](https://github.com/NuxMann/Latihan_Firebase_1124160069.git)
+adb install profil-mahasiswa.apk
