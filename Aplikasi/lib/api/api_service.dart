@@ -331,4 +331,58 @@ class ApiService {
       '/me/notifications/$notificationId',
     );
   }
+
+
+/// Membuat akun Firebase kemudian mendaftarkan user ke MySQL.
+static Future<UserProfile> register({
+  required String email,
+  required String password,
+  required String name,
+  }) async {
+    try {
+      // 1. Buat akun di Firebase Authentication.
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+
+      final user = credential.user;
+
+      if (user == null) {
+        throw ApiException('Gagal membuat akun Firebase');
+      }
+
+      // 2. Simpan nama pengguna di Firebase.
+      await user.updateDisplayName(name.trim());
+
+      // 3. Refresh token agar klaim nama terbaru tersedia.
+      await user.getIdToken(true);
+
+      // 4. Daftarkan user ke database melalui Flask.
+      return await login();
+    } on FirebaseAuthException catch (e) {
+      String message;
+
+      switch (e.code) {
+        case 'email-already-in-use':
+          message = 'Email sudah terdaftar';
+          break;
+        case 'invalid-email':
+          message = 'Format email tidak valid';
+          break;
+        case 'weak-password':
+          message = 'Password terlalu lemah';
+          break;
+        case 'network-request-failed':
+          message = 'Tidak dapat terhubung ke Firebase';
+          break;
+        default:
+          message = e.message ?? 'Gagal membuat akun';
+      }
+
+      throw ApiException(message);
+    }
+  }
+
 }

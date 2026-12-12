@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:login_firebase/screens/register_screen.dart';
 
 import 'package:login_firebase/firebase_options.dart';
 import 'package:login_firebase/notification_service.dart';
@@ -153,7 +154,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     // Ambil Firebase ID Token setelah login berhasil.
-    await printFirebaseIdToken();
+    // await printFirebaseIdToken();
 
     // AuthWrapper otomatis mendeteksi perubahan status login.
   } on FirebaseAuthException catch (e) {
@@ -291,7 +292,28 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            );
+                          },
+                    child: const Text(
+                      'Belum punya akun? Daftar sekarang',
+                      style: TextStyle(
+                        color: Color(0xFF356AE6),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // const SizedBox(height: 24),
                   Text('Aman dan mudah dengan Firebase', textAlign: TextAlign.center, style: TextStyle(color: Colors.blueGrey.shade500, fontSize: 13)),
                 ],
               ),
